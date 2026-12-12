@@ -19,7 +19,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 5px}
 .stat strong{display:block;font-size:25px;margin-top:6px}.muted{color:var(--muted)}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tabs button{background:#e9eaf8;color:#3430a5}.tabs button.active{background:var(--brand);color:white}
 .formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;align-items:end}
-table{border-collapse:collapse;width:100%;min-width:600px}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);font-size:14px}
+table{border-collapse:collapse;width:100%;min-width:600px}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);font-size:14px}.actionbtn{padding:7px 9px;margin:2px;font-size:12px}.actionbtn.edit{background:#e8eaff;color:#3430a5}.actionbtn.del{background:#b42318;color:#fff}
 .tablewrap{overflow:auto}.hidden{display:none!important}#login{max-width:430px;margin:28px auto}
 .notice{background:#fff8e6;border:1px solid #f5d98c;padding:12px;border-radius:10px;color:#7a4b00;font-size:13px}
 </style>
@@ -51,7 +51,7 @@ table{border-collapse:collapse;width:100%;min-width:600px}th,td{text-align:left;
 <section id="clients" class="card panel">
 <h2>Clients / ক্লায়েন্ট</h2><div class="formgrid">
 <div><label>Name</label><input id="cName" placeholder="Client name"></div><div><label>Phone</label><input id="cPhone" placeholder="Phone"></div><div><label>Service</label><input id="cService" placeholder="Facebook Ads / Promotion"></div><div><button id="addClient">Add Client</button></div>
-</div><p id="clientsMsg" class="muted"></p><div class="tablewrap"><table><thead><tr><th>Name</th><th>Phone</th><th>Service</th><th>Created</th></tr></thead><tbody id="clientsRows"></tbody></table></div>
+</div><p id="clientsMsg" class="muted"></p><div class="tablewrap"><table><thead><tr><th>Name</th><th>Phone</th><th>Service</th><th>Created</th><th>Action</th></tr></thead><tbody id="clientsRows"></tbody></table></div>
 <div class="card" style="margin-top:18px;background:#f8f9ff">
 <h3>Client Account Details / ক্লায়েন্টের হিসাব</h3>
 <label>Select Client / ক্লায়েন্ট নির্বাচন</label>
@@ -69,12 +69,12 @@ table{border-collapse:collapse;width:100%;min-width:600px}th,td{text-align:left;
 <section id="orders" class="card panel hidden">
 <h2>Orders / অর্ডার</h2><div class="formgrid">
 <div><label>Client</label><select id="oClient"><option value="">Select client</option></select></div><div><label>Service</label><input id="oService" placeholder="Service"></div><div><label>Amount (BDT)</label><input id="oAmount" type="number" min="0" step=".01"></div><div><label>Status</label><select id="oStatus"><option value="pending">Pending</option><option value="processing">Processing</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></div><div><button id="addOrder">Add Order</button></div>
-</div><p id="ordersMsg" class="muted"></p><div class="tablewrap"><table><thead><tr><th>Client</th><th>Service</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody id="ordersRows"></tbody></table></div>
+</div><p id="ordersMsg" class="muted"></p><div class="tablewrap"><table><thead><tr><th>Client</th><th>Service</th><th>Amount</th><th>Status</th><th>Date</th><th>Action</th></tr></thead><tbody id="ordersRows"></tbody></table></div>
 </section>
 <section id="payments" class="card panel hidden">
 <h2>Payments / পেমেন্ট</h2><div class="formgrid">
 <div><label>Order</label><select id="pOrder"><option value="">Select order</option></select></div><div><label>Amount (BDT)</label><input id="pAmount" type="number" min="0" step=".01"></div><div><label>Method</label><input id="pMethod" placeholder="Cash / bKash / Bank"></div><div><button id="addPayment">Add Payment</button></div>
-</div><p id="paymentsMsg" class="muted"></p><div class="tablewrap"><table><thead><tr><th>Order ID</th><th>Amount</th><th>Method</th><th>Date</th></tr></thead><tbody id="paymentsRows"></tbody></table></div>
+</div><p id="paymentsMsg" class="muted"></p><div class="tablewrap"><table><thead><tr><th>Order ID</th><th>Amount</th><th>Method</th><th>Date</th><th>Action</th></tr></thead><tbody id="paymentsRows"></tbody></table></div>
 </section>
 <section id="expenses" class="card panel hidden">
 <h2>Expenses / খরচ</h2><div class="formgrid">
@@ -107,9 +107,9 @@ async function loadAll(){
   $("expenseTotal").textContent=money(totalExpense);
   $("profitTotal").textContent=money(totalIncome-totalExpense);
   $("dueTotal").textContent=money(outstanding);
-  $("clientsRows").innerHTML=clients.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.phone)}</td><td>${esc(x.service)}</td><td>${new Date(x.created_at).toLocaleDateString()}</td></tr>`).join("");
-  $("ordersRows").innerHTML=orders.map(x=>`<tr><td>${esc(clients.find(c=>c.id===x.client_id)?.name||"—")}</td><td>${esc(x.service)}</td><td>${money(x.amount)}</td><td>${esc(x.status)}</td><td>${new Date(x.created_at).toLocaleDateString()}</td></tr>`).join("");
-  $("paymentsRows").innerHTML=payments.map(x=>`<tr><td>${esc(String(x.order_id||"").slice(0,8))}</td><td>${money(x.amount)}</td><td>${esc(x.method)}</td><td>${new Date(x.paid_at).toLocaleDateString()}</td></tr>`).join("");
+  $("clientsRows").innerHTML=clients.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.phone)}</td><td>${esc(x.service)}</td><td>${new Date(x.created_at).toLocaleDateString()}</td><td><button class="actionbtn edit" data-action="edit-client" data-id="${x.id}">Edit</button><button class="actionbtn del" data-action="delete-client" data-id="${x.id}">Delete</button></td></tr>`).join("");
+  $("ordersRows").innerHTML=orders.map(x=>`<tr><td>${esc(clients.find(c=>c.id===x.client_id)?.name||"—")}</td><td>${esc(x.service)}</td><td>${money(x.amount)}</td><td>${esc(x.status)}</td><td>${new Date(x.created_at).toLocaleDateString()}</td><td><button class="actionbtn edit" data-action="edit-order" data-id="${x.id}">Edit</button><button class="actionbtn del" data-action="delete-order" data-id="${x.id}">Delete</button></td></tr>`).join("");
+  $("paymentsRows").innerHTML=payments.map(x=>`<tr><td>${esc(String(x.order_id||"").slice(0,8))}</td><td>${money(x.amount)}</td><td>${esc(x.method)}</td><td>${new Date(x.paid_at).toLocaleDateString()}</td><td><button class="actionbtn edit" data-action="edit-payment" data-id="${x.id}">Edit</button><button class="actionbtn del" data-action="delete-payment" data-id="${x.id}">Delete</button></td></tr>`).join("");
   $("expensesRows").innerHTML=expenses.map(x=>`<tr><td>${esc(x.title)}</td><td>${esc(x.category)}</td><td>${money(x.amount)}</td><td>${esc(x.expense_date)}</td></tr>`).join("");
   $("oClient").innerHTML='<option value="">Select client</option>'+clients.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("");
   $("ledgerClient").innerHTML='<option value="">Select client</option>'+clients.map(x=>`<option value="${x.id}">${esc(x.name)}${x.phone ? " — "+esc(x.phone) : ""}</option>`).join("");
@@ -136,6 +136,52 @@ function renderClientLedger(){
     return `<tr><td>${esc(o.service)}<br><small class="muted">${history}</small></td><td>${money(o.amount)}</td><td>${money(opaid)}</td><td>${money(odue)}</td><td>${esc(o.status)}</td></tr>`;
   }).join("")||'<tr><td colspan="5">No orders for this client.</td></tr>';
 }
+
+async function updateRow(table,id,values,msgId){
+  msg(msgId,"Updating…");const {error}=await db.from(table).update(values).eq("id",id);
+  if(error){msg(msgId,error.message);return}msg(msgId,"Updated successfully.");await loadAll();
+}
+async function deleteRow(table,id,msgId){
+  msg(msgId,"Deleting…");const {error}=await db.from(table).delete().eq("id",id);
+  if(error){msg(msgId,error.message);return}msg(msgId,"Deleted successfully.");await loadAll();
+}
+async function handleRowAction(e){
+ const b=e.target.closest("button[data-action]");if(!b)return;
+ const {action,id}=b.dataset;
+ if(action==="edit-client"){
+  const x=clients.find(v=>v.id===id);if(!x)return;
+  const name=prompt("Client name:",x.name);if(name===null)return;
+  const phone=prompt("Phone:",x.phone||"");if(phone===null)return;
+  const service=prompt("Service:",x.service);if(service===null)return;
+  if(!name.trim()||!service.trim())return alert("Name and service cannot be empty.");
+  await updateRow("clients",id,{name:name.trim(),phone:phone.trim(),service:service.trim()},"clientsMsg");
+ } else if(action==="delete-client"){
+  if(orders.some(o=>o.client_id===id))return alert("এই ক্লায়েন্টের অর্ডার আছে। আগে সংশ্লিষ্ট অর্ডারগুলো সমাধান করুন; ক্লায়েন্ট মুছতে দেওয়া হচ্ছে না।");
+  if(confirm("এই ক্লায়েন্টটি স্থায়ীভাবে Delete করবেন?"))await deleteRow("clients",id,"clientsMsg");
+ } else if(action==="edit-order"){
+  const x=orders.find(v=>v.id===id);if(!x)return;
+  const service=prompt("Service:",x.service);if(service===null)return;
+  const amount=prompt("Amount (BDT):",x.amount);if(amount===null)return;
+  const status=prompt("Status: pending / processing / completed / cancelled",x.status);if(status===null)return;
+  if(!service.trim()||!Number.isFinite(Number(amount))||Number(amount)<0||!["pending","processing","completed","cancelled"].includes(status.trim()))return alert("তথ্য সঠিকভাবে দিন।");
+  await updateRow("orders",id,{service:service.trim(),amount:Number(amount),status:status.trim()},"ordersMsg");
+ } else if(action==="delete-order"){
+  if(payments.some(p=>p.order_id===id))return alert("এই অর্ডারে পেমেন্ট আছে। হিসাবের নিরাপত্তার জন্য আগে পেমেন্টটি সমাধান করুন।");
+  if(confirm("এই অর্ডারটি স্থায়ীভাবে Delete করবেন?"))await deleteRow("orders",id,"ordersMsg");
+ } else if(action==="edit-payment"){
+  const x=payments.find(v=>v.id===id);if(!x)return;
+  const amount=prompt("Payment amount (BDT):",x.amount);if(amount===null)return;
+  const method=prompt("Payment method:",x.method||"");if(method===null)return;
+  if(!Number.isFinite(Number(amount))||Number(amount)<=0)return alert("সঠিক পেমেন্টের পরিমাণ দিন।");
+  await updateRow("payments",id,{amount:Number(amount),method:method.trim()},"paymentsMsg");
+ } else if(action==="delete-payment"){
+  if(confirm("এই পেমেন্ট রেকর্ডটি স্থায়ীভাবে Delete করবেন?"))await deleteRow("payments",id,"paymentsMsg");
+ }
+}
+$("clientsRows").addEventListener("click",handleRowAction);
+$("ordersRows").addEventListener("click",handleRowAction);
+$("paymentsRows").addEventListener("click",handleRowAction);
+
 async function insert(table,row,msgId){msg(msgId,"Saving…");const {error}=await db.from(table).insert(row);if(error){msg(msgId,error.message);return}msg(msgId,"Saved successfully.");try{await loadAll()}catch(e){msg(msgId,e.message)}}
 $("loginBtn").onclick=async()=>{msg("loginMsg","Signing in…");const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){msg("loginMsg",error.message);return}await showApp()};
 $("logoutBtn").onclick=async()=>{await db.auth.signOut();$("app").classList.add("hidden");$("login").classList.remove("hidden");$("logoutBtn").classList.add("hidden")};
