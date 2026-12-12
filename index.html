@@ -37,11 +37,14 @@ table{border-collapse:collapse;width:100%;min-width:600px}th,td{text-align:left;
 <section id="app" class="hidden">
 <div class="notice">নিরাপত্তার জন্য Supabase-এ RLS চালু এবং Admin policy সঠিক থাকা জরুরি। বাস্তব ক্লায়েন্টের তথ্য যোগ করার আগে লগইন ও ডেটা অ্যাক্সেস পরীক্ষা করুন।</div>
 <div class="grid">
-<div class="card stat"><span class="muted">Clients</span><strong id="clientCount">0</strong></div>
-<div class="card stat"><span class="muted">Orders</span><strong id="orderCount">0</strong></div>
-<div class="card stat"><span class="muted">Payments</span><strong id="paymentTotal">৳0</strong></div>
-<div class="card stat"><span class="muted">Expenses</span><strong id="expenseTotal">৳0</strong></div>
+<div class="card stat"><span class="muted">Clients / ক্লায়েন্ট</span><strong id="clientCount">0</strong></div>
+<div class="card stat"><span class="muted">Orders / অর্ডার</span><strong id="orderCount">0</strong></div>
+<div class="card stat"><span class="muted">Total Income / মোট আয়</span><strong id="paymentTotal">৳0</strong></div>
+<div class="card stat"><span class="muted">Total Expense / মোট খরচ</span><strong id="expenseTotal">৳0</strong></div>
+<div class="card stat"><span class="muted">Net Profit / নিট লাভ</span><strong id="profitTotal">৳0</strong></div>
+<div class="card stat"><span class="muted">Outstanding / বকেয়া</span><strong id="dueTotal">৳0</strong></div>
 </div>
+<p class="muted">হিসাব: মোট আয় = রেকর্ড করা পেমেন্ট; নিট লাভ = মোট আয় − মোট খরচ; বকেয়া = বাতিল নয় এমন অর্ডারের মূল্য − সংশ্লিষ্ট পেমেন্ট।</p>
 <div class="tabs">
 <button class="active" data-tab="clients">Clients</button><button data-tab="orders">Orders</button><button data-tab="payments">Payments</button><button data-tab="expenses">Expenses</button>
 </div>
@@ -82,8 +85,15 @@ async function loadAll(){
   for(let i=0;i<results.length;i++){if(results[i].error) throw results[i].error}
   [clients,orders,payments,expenses]=results.map(r=>r.data||[]);
   $("clientCount").textContent=clients.length;$("orderCount").textContent=orders.length;
-  $("paymentTotal").textContent=money(payments.reduce((s,x)=>s+Number(x.amount||0),0));
-  $("expenseTotal").textContent=money(expenses.reduce((s,x)=>s+Number(x.amount||0),0));
+  const totalIncome=payments.reduce((s,x)=>s+Number(x.amount||0),0);
+  const totalExpense=expenses.reduce((s,x)=>s+Number(x.amount||0),0);
+  const paidByOrder={};
+  payments.forEach(p=>{paidByOrder[p.order_id]=(paidByOrder[p.order_id]||0)+Number(p.amount||0)});
+  const outstanding=orders.filter(o=>o.status!=="cancelled").reduce((sum,o)=>sum+Math.max(0,Number(o.amount||0)-(paidByOrder[o.id]||0)),0);
+  $("paymentTotal").textContent=money(totalIncome);
+  $("expenseTotal").textContent=money(totalExpense);
+  $("profitTotal").textContent=money(totalIncome-totalExpense);
+  $("dueTotal").textContent=money(outstanding);
   $("clientsRows").innerHTML=clients.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.phone)}</td><td>${esc(x.service)}</td><td>${new Date(x.created_at).toLocaleDateString()}</td></tr>`).join("");
   $("ordersRows").innerHTML=orders.map(x=>`<tr><td>${esc(clients.find(c=>c.id===x.client_id)?.name||"—")}</td><td>${esc(x.service)}</td><td>${money(x.amount)}</td><td>${esc(x.status)}</td><td>${new Date(x.created_at).toLocaleDateString()}</td></tr>`).join("");
   $("paymentsRows").innerHTML=payments.map(x=>`<tr><td>${esc(String(x.order_id||"").slice(0,8))}</td><td>${money(x.amount)}</td><td>${esc(x.method)}</td><td>${new Date(x.paid_at).toLocaleDateString()}</td></tr>`).join("");
