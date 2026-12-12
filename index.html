@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sifat Marketing Agency</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:#f5f7ff;font-family:Arial,sans-serif}
+header{padding:22px;background:#151d32;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h2{margin:0;color:#65d6b0}
+button{border:0;border-radius:8px;padding:11px 15px;background:#19a77b;color:white;font-weight:bold;cursor:pointer}
+main{padding:20px;max-width:1100px;margin:auto}
+.welcome{margin:15px 0 25px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.card{background:#151d32;padding:20px;border-radius:13px;border:1px solid #27334e}
+.card p{color:#aab6cc;margin:0 0 12px}
+.card strong{font-size:25px;color:#65d6b0}
+section{background:#151d32;margin-top:22px;padding:20px;border-radius:13px}
+input{width:100%;padding:13px;margin:7px 0 14px;border:1px solid #35415b;border-radius:8px;background:#0b1020;color:white}
+label{color:#c5cee0}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+td,th{padding:12px;border-bottom:1px solid #35415b;text-align:left}
+.small{color:#9eabc2;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h2>Sifat Marketing Agency</h2>
+<button onclick="toggleLang()" id="lang">English</button>
+</header>
+<main>
+<div class="welcome">
+<h1 id="welcome">স্বাগতম! 👋</h1>
+<p class="small" id="sub">আপনার ব্যবসার হিসাব এখন এক জায়গায়।</p>
+</div>
+
+<div class="cards">
+<div class="card"><p id="c1">মোট ক্লায়েন্ট</p><strong id="clients">0</strong></div>
+<div class="card"><p id="c2">মোট অর্ডার</p><strong id="orders">0</strong></div>
+<div class="card"><p id="c3">মোট আয়</p><strong id="income">৳0</strong></div>
+<div class="card"><p id="c4">মোট বকেয়া</p><strong id="due">৳0</strong></div>
+</div>
+
+<section>
+<h3 id="addTitle">➕ নতুন ক্লায়েন্ট যোগ করুন</h3>
+<label id="nameLabel">ক্লায়েন্টের নাম</label>
+<input id="name" placeholder="নাম লিখুন">
+<label id="phoneLabel">মোবাইল নম্বর</label>
+<input id="phone" placeholder="মোবাইল নম্বর লিখুন">
+<label id="serviceLabel">সার্ভিস</label>
+<input id="service" placeholder="যেমন: Facebook Ads">
+<label id="amountLabel">অর্ডারের মূল্য (৳)</label>
+<input id="amount" type="number" min="0" placeholder="টাকার পরিমাণ">
+<button onclick="addClient()" id="addBtn">ক্লায়েন্ট সংরক্ষণ করুন</button>
+</section>
+
+<section>
+<h3 id="listTitle">📋 ক্লায়েন্ট তালিকা</h3>
+<div style="overflow-x:auto">
+<table>
+<thead><tr><th id="th1">নাম</th><th id="th2">সার্ভিস</th><th id="th3">মূল্য</th></tr></thead>
+<tbody id="list"></tbody>
+</table>
+</div>
+<p class="small" id="note">ডেমো সংস্করণ: তথ্য এই ব্রাউজারেই সংরক্ষিত হবে।</p>
+</section>
+</main>
+<script>
+let data=JSON.parse(localStorage.getItem("sifatClients")||"[]");
+let english=false;
+function money(n){return "৳"+Number(n).toLocaleString("en-US")}
+function render(){
+document.getElementById("clients").textContent=data.length;
+document.getElementById("orders").textContent=data.length;
+document.getElementById("income").textContent=money(data.reduce((s,x)=>s+x.amount,0));
+document.getElementById("due").textContent=money(data.reduce((s,x)=>s+x.amount,0));
+document.getElementById("list").innerHTML=data.map(x=>`<tr><td>${safe(x.name)}</td><td>${safe(x.service)}</td><td>${money(x.amount)}</td></tr>`).join("");
+}
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function addClient(){
+let name=document.getElementById("name").value.trim();
+let phone=document.getElementById("phone").value.trim();
+let service=document.getElementById("service").value.trim();
+let amount=Number(document.getElementById("amount").value);
+if(!name||!service||!Number.isFinite(amount)||amount<0){alert(english?"Enter a name, service and valid amount.":"নাম, সার্ভিস ও সঠিক মূল্য লিখুন।");return}
+data.push({name,phone,service,amount});
+localStorage.setItem("sifatClients",JSON.stringify(data));
+["name","phone","service","amount"].forEach(id=>document.getElementById(id).value="");
+render();
+}
+function toggleLang(){
+english=!english;
+let words=english?["বাংলা","Welcome! 👋","Your business at a glance.","Total Clients","Total Orders","Total Income","Total Due","➕ Add New Client","Client Name","Phone Number","Service","Order Amount (BDT)","Save Client","📋 Client List","Name","Service","Amount","Demo version: data is stored only in this browser."]:["English","স্বাগতম! 👋","আপনার ব্যবসার হিসাব এখন এক জায়গায়।","মোট ক্লায়েন্ট","মোট অর্ডার","মোট আয়","মোট বকেয়া","➕ নতুন ক্লায়েন্ট যোগ করুন","ক্লায়েন্টের নাম","মোবাইল নম্বর","সার্ভিস","অর্ডারের মূল্য (৳)","ক্লায়েন্ট সংরক্ষণ করুন","📋 ক্লায়েন্ট তালিকা","নাম","সার্ভিস","মূল্য","ডেমো সংস্করণ: তথ্য এই ব্রাউজারেই সংরক্ষিত হবে।"];
+["lang","welcome","sub","c1","c2","c3","c4","addTitle","nameLabel","phoneLabel","serviceLabel","amountLabel","addBtn","listTitle","th1","th2","th3","note"].forEach((id,i)=>document.getElementById(id).textContent=words[i]);
+}
+render();
+</script>
+</body>
+</html>
