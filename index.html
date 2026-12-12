@@ -1,101 +1,106 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sifat Marketing Agency</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sifat Marketing Agency | Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#0b1020;color:#f5f7ff;font-family:Arial,sans-serif}
-header{padding:22px;background:#151d32;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-h2{margin:0;color:#65d6b0}
-button{border:0;border-radius:8px;padding:11px 15px;background:#19a77b;color:white;font-weight:bold;cursor:pointer}
-main{padding:20px;max-width:1100px;margin:auto}
-.welcome{margin:15px 0 25px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
-.card{background:#151d32;padding:20px;border-radius:13px;border:1px solid #27334e}
-.card p{color:#aab6cc;margin:0 0 12px}
-.card strong{font-size:25px;color:#65d6b0}
-section{background:#151d32;margin-top:22px;padding:20px;border-radius:13px}
-input{width:100%;padding:13px;margin:7px 0 14px;border:1px solid #35415b;border-radius:8px;background:#0b1020;color:white}
-label{color:#c5cee0}
-table{width:100%;border-collapse:collapse;margin-top:15px}
-td,th{padding:12px;border-bottom:1px solid #35415b;text-align:left}
-.small{color:#9eabc2;font-size:13px}
+:root{--bg:#f4f7fb;--card:#fff;--ink:#172033;--muted:#667085;--brand:#4f46e5;--line:#e7eaf0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,Arial,sans-serif}
+header{background:linear-gradient(120deg,#171b4b,#5145cd);color:white;padding:24px 18px}
+.wrap{max-width:1100px;margin:auto;padding:18px}h1{margin:0;font-size:24px}header p{margin:6px 0 0;color:#e2e3ff}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+button{border:0;border-radius:10px;background:var(--brand);color:#fff;padding:11px 15px;font-weight:650;cursor:pointer}
+button.secondary{background:#eef0ff;color:#3430a5}button.danger{background:#b42318}
+input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;background:#fff;font:inherit}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:17px;margin:14px 0;box-shadow:0 4px 18px #17203308}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.stat strong{display:block;font-size:25px;margin-top:6px}.muted{color:var(--muted)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tabs button{background:#e9eaf8;color:#3430a5}.tabs button.active{background:var(--brand);color:white}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;align-items:end}
+table{border-collapse:collapse;width:100%;min-width:600px}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);font-size:14px}
+.tablewrap{overflow:auto}.hidden{display:none!important}#login{max-width:430px;margin:28px auto}
+.notice{background:#fff8e6;border:1px solid #f5d98c;padding:12px;border-radius:10px;color:#7a4b00;font-size:13px}
 </style>
 </head>
 <body>
-<header>
-<h2>Sifat Marketing Agency</h2>
-<button onclick="toggleLang()" id="lang">English</button>
-</header>
-<main>
-<div class="welcome">
-<h1 id="welcome">স্বাগতম! 👋</h1>
-<p class="small" id="sub">আপনার ব্যবসার হিসাব এখন এক জায়গায়।</p>
-</div>
-
-<div class="cards">
-<div class="card"><p id="c1">মোট ক্লায়েন্ট</p><strong id="clients">0</strong></div>
-<div class="card"><p id="c2">মোট অর্ডার</p><strong id="orders">0</strong></div>
-<div class="card"><p id="c3">মোট আয়</p><strong id="income">৳0</strong></div>
-<div class="card"><p id="c4">মোট বকেয়া</p><strong id="due">৳0</strong></div>
-</div>
-
-<section>
-<h3 id="addTitle">➕ নতুন ক্লায়েন্ট যোগ করুন</h3>
-<label id="nameLabel">ক্লায়েন্টের নাম</label>
-<input id="name" placeholder="নাম লিখুন">
-<label id="phoneLabel">মোবাইল নম্বর</label>
-<input id="phone" placeholder="মোবাইল নম্বর লিখুন">
-<label id="serviceLabel">সার্ভিস</label>
-<input id="service" placeholder="যেমন: Facebook Ads">
-<label id="amountLabel">অর্ডারের মূল্য (৳)</label>
-<input id="amount" type="number" min="0" placeholder="টাকার পরিমাণ">
-<button onclick="addClient()" id="addBtn">ক্লায়েন্ট সংরক্ষণ করুন</button>
+<header><div class="wrap top"><div><h1>Sifat Marketing Agency</h1><p>Business Management Dashboard</p></div><div><button class="secondary" id="langBtn">বাংলা / English</button> <button id="logoutBtn" class="hidden">Logout</button></div></div></header>
+<main class="wrap">
+<section id="login" class="card">
+<h2 id="loginTitle">অ্যাডমিন লগইন</h2>
+<p class="muted" id="loginHint">আপনার Supabase অ্যাকাউন্টের ইমেইল ও পাসওয়ার্ড দিন।</p>
+<label>Email</label><input id="email" type="email" autocomplete="username" placeholder="Admin email">
+<label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password">
+<p><button id="loginBtn">Login</button></p><p id="loginMsg" class="muted"></p>
 </section>
-
-<section>
-<h3 id="listTitle">📋 ক্লায়েন্ট তালিকা</h3>
-<div style="overflow-x:auto">
-<table>
-<thead><tr><th id="th1">নাম</th><th id="th2">সার্ভিস</th><th id="th3">মূল্য</th></tr></thead>
-<tbody id="list"></tbody>
-</table>
+<section id="app" class="hidden">
+<div class="notice">নিরাপত্তার জন্য Supabase-এ RLS চালু এবং Admin policy সঠিক থাকা জরুরি। বাস্তব ক্লায়েন্টের তথ্য যোগ করার আগে লগইন ও ডেটা অ্যাক্সেস পরীক্ষা করুন।</div>
+<div class="grid">
+<div class="card stat"><span class="muted">Clients</span><strong id="clientCount">0</strong></div>
+<div class="card stat"><span class="muted">Orders</span><strong id="orderCount">0</strong></div>
+<div class="card stat"><span class="muted">Payments</span><strong id="paymentTotal">৳0</strong></div>
+<div class="card stat"><span class="muted">Expenses</span><strong id="expenseTotal">৳0</strong></div>
 </div>
-<p class="small" id="note">ডেমো সংস্করণ: তথ্য এই ব্রাউজারেই সংরক্ষিত হবে।</p>
+<div class="tabs">
+<button class="active" data-tab="clients">Clients</button><button data-tab="orders">Orders</button><button data-tab="payments">Payments</button><button data-tab="expenses">Expenses</button>
+</div>
+<section id="clients" class="card panel">
+<h2>Clients / ক্লায়েন্ট</h2><div class="formgrid">
+<div><label>Name</label><input id="cName" placeholder="Client name"></div><div><label>Phone</label><input id="cPhone" placeholder="Phone"></div><div><label>Service</label><input id="cService" placeholder="Facebook Ads / Promotion"></div><div><button id="addClient">Add Client</button></div>
+</div><p id="clientsMsg" class="muted"></p><div class="tablewrap"><table><thead><tr><th>Name</th><th>Phone</th><th>Service</th><th>Created</th></tr></thead><tbody id="clientsRows"></tbody></table></div>
+</section>
+<section id="orders" class="card panel hidden">
+<h2>Orders / অর্ডার</h2><div class="formgrid">
+<div><label>Client</label><select id="oClient"><option value="">Select client</option></select></div><div><label>Service</label><input id="oService" placeholder="Service"></div><div><label>Amount (BDT)</label><input id="oAmount" type="number" min="0" step=".01"></div><div><label>Status</label><select id="oStatus"><option value="pending">Pending</option><option value="processing">Processing</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></div><div><button id="addOrder">Add Order</button></div>
+</div><p id="ordersMsg" class="muted"></p><div class="tablewrap"><table><thead><tr><th>Client</th><th>Service</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody id="ordersRows"></tbody></table></div>
+</section>
+<section id="payments" class="card panel hidden">
+<h2>Payments / পেমেন্ট</h2><div class="formgrid">
+<div><label>Order</label><select id="pOrder"><option value="">Select order</option></select></div><div><label>Amount (BDT)</label><input id="pAmount" type="number" min="0" step=".01"></div><div><label>Method</label><input id="pMethod" placeholder="Cash / bKash / Bank"></div><div><button id="addPayment">Add Payment</button></div>
+</div><p id="paymentsMsg" class="muted"></p><div class="tablewrap"><table><thead><tr><th>Order ID</th><th>Amount</th><th>Method</th><th>Date</th></tr></thead><tbody id="paymentsRows"></tbody></table></div>
+</section>
+<section id="expenses" class="card panel hidden">
+<h2>Expenses / খরচ</h2><div class="formgrid">
+<div><label>Title</label><input id="eTitle" placeholder="Expense title"></div><div><label>Category</label><input id="eCategory" placeholder="Office / Ads"></div><div><label>Amount (BDT)</label><input id="eAmount" type="number" min="0" step=".01"></div><div><button id="addExpense">Add Expense</button></div>
+</div><p id="expensesMsg" class="muted"></p><div class="tablewrap"><table><thead><tr><th>Title</th><th>Category</th><th>Amount</th><th>Date</th></tr></thead><tbody id="expensesRows"></tbody></table></div>
+</section>
 </section>
 </main>
 <script>
-let data=JSON.parse(localStorage.getItem("sifatClients")||"[]");
-let english=false;
-function money(n){return "৳"+Number(n).toLocaleString("en-US")}
-function render(){
-document.getElementById("clients").textContent=data.length;
-document.getElementById("orders").textContent=data.length;
-document.getElementById("income").textContent=money(data.reduce((s,x)=>s+x.amount,0));
-document.getElementById("due").textContent=money(data.reduce((s,x)=>s+x.amount,0));
-document.getElementById("list").innerHTML=data.map(x=>`<tr><td>${safe(x.name)}</td><td>${safe(x.service)}</td><td>${money(x.amount)}</td></tr>`).join("");
+const SUPABASE_URL = "https://ysagbsbyhquyqopzuuya.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_XapTUMRPPbc7i6zOPnxS9w_9RU8MN0k";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const $ = id => document.getElementById(id);
+let clients=[], orders=[], payments=[], expenses=[];
+const money = n => "৳" + Number(n||0).toLocaleString("en-BD",{maximumFractionDigits:2});
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function msg(id,text){$(id).textContent=text}
+async function loadAll(){
+  const names=["clients","orders","payments","expenses"];
+  const results=await Promise.all(names.map(t=>db.from(t).select("*").order("created_at",{ascending:false}).limit(200)));
+  for(let i=0;i<results.length;i++){if(results[i].error) throw results[i].error}
+  [clients,orders,payments,expenses]=results.map(r=>r.data||[]);
+  $("clientCount").textContent=clients.length;$("orderCount").textContent=orders.length;
+  $("paymentTotal").textContent=money(payments.reduce((s,x)=>s+Number(x.amount||0),0));
+  $("expenseTotal").textContent=money(expenses.reduce((s,x)=>s+Number(x.amount||0),0));
+  $("clientsRows").innerHTML=clients.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.phone)}</td><td>${esc(x.service)}</td><td>${new Date(x.created_at).toLocaleDateString()}</td></tr>`).join("");
+  $("ordersRows").innerHTML=orders.map(x=>`<tr><td>${esc(clients.find(c=>c.id===x.client_id)?.name||"—")}</td><td>${esc(x.service)}</td><td>${money(x.amount)}</td><td>${esc(x.status)}</td><td>${new Date(x.created_at).toLocaleDateString()}</td></tr>`).join("");
+  $("paymentsRows").innerHTML=payments.map(x=>`<tr><td>${esc(String(x.order_id||"").slice(0,8))}</td><td>${money(x.amount)}</td><td>${esc(x.method)}</td><td>${new Date(x.paid_at).toLocaleDateString()}</td></tr>`).join("");
+  $("expensesRows").innerHTML=expenses.map(x=>`<tr><td>${esc(x.title)}</td><td>${esc(x.category)}</td><td>${money(x.amount)}</td><td>${esc(x.expense_date)}</td></tr>`).join("");
+  $("oClient").innerHTML='<option value="">Select client</option>'+clients.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("");
+  $("pOrder").innerHTML='<option value="">Select order</option>'+orders.map(x=>`<option value="${x.id}">${esc(x.service)} — ${money(x.amount)}</option>`).join("");
 }
-function safe(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function addClient(){
-let name=document.getElementById("name").value.trim();
-let phone=document.getElementById("phone").value.trim();
-let service=document.getElementById("service").value.trim();
-let amount=Number(document.getElementById("amount").value);
-if(!name||!service||!Number.isFinite(amount)||amount<0){alert(english?"Enter a name, service and valid amount.":"নাম, সার্ভিস ও সঠিক মূল্য লিখুন।");return}
-data.push({name,phone,service,amount});
-localStorage.setItem("sifatClients",JSON.stringify(data));
-["name","phone","service","amount"].forEach(id=>document.getElementById(id).value="");
-render();
-}
-function toggleLang(){
-english=!english;
-let words=english?["বাংলা","Welcome! 👋","Your business at a glance.","Total Clients","Total Orders","Total Income","Total Due","➕ Add New Client","Client Name","Phone Number","Service","Order Amount (BDT)","Save Client","📋 Client List","Name","Service","Amount","Demo version: data is stored only in this browser."]:["English","স্বাগতম! 👋","আপনার ব্যবসার হিসাব এখন এক জায়গায়।","মোট ক্লায়েন্ট","মোট অর্ডার","মোট আয়","মোট বকেয়া","➕ নতুন ক্লায়েন্ট যোগ করুন","ক্লায়েন্টের নাম","মোবাইল নম্বর","সার্ভিস","অর্ডারের মূল্য (৳)","ক্লায়েন্ট সংরক্ষণ করুন","📋 ক্লায়েন্ট তালিকা","নাম","সার্ভিস","মূল্য","ডেমো সংস্করণ: তথ্য এই ব্রাউজারেই সংরক্ষিত হবে।"];
-["lang","welcome","sub","c1","c2","c3","c4","addTitle","nameLabel","phoneLabel","serviceLabel","amountLabel","addBtn","listTitle","th1","th2","th3","note"].forEach((id,i)=>document.getElementById(id).textContent=words[i]);
-}
-render();
+async function insert(table,row,msgId){msg(msgId,"Saving…");const {error}=await db.from(table).insert(row);if(error){msg(msgId,error.message);return}msg(msgId,"Saved successfully.");try{await loadAll()}catch(e){msg(msgId,e.message)}}
+$("loginBtn").onclick=async()=>{msg("loginMsg","Signing in…");const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){msg("loginMsg",error.message);return}await showApp()};
+$("logoutBtn").onclick=async()=>{await db.auth.signOut();$("app").classList.add("hidden");$("login").classList.remove("hidden");$("logoutBtn").classList.add("hidden")};
+async function showApp(){ $("login").classList.add("hidden");$("app").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");try{await loadAll()}catch(e){alert("Database access error: "+e.message)}}
+$("addClient").onclick=()=>{if(!$("cName").value.trim()||!$("cService").value.trim())return msg("clientsMsg","Name and service are required.");insert("clients",{name:$("cName").value.trim(),phone:$("cPhone").value.trim(),service:$("cService").value.trim()},"clientsMsg").then(()=>{$("cName").value=$("cPhone").value=$("cService").value=""})};
+$("addOrder").onclick=()=>{if(!$("oClient").value||!$("oService").value.trim()||!$("oAmount").value)return msg("ordersMsg","সব ঘর পূরণ করুন।");insert("orders",{client_id:$("oClient").value,service:$("oService").value.trim(),amount:Number($("oAmount").value),status:$("oStatus").value},"ordersMsg")};
+$("addPayment").onclick=()=>{if(!$("pOrder").value||!$("pAmount").value)return msg("paymentsMsg","Order and amount are required.");insert("payments",{order_id:$("pOrder").value,amount:Number($("pAmount").value),method:$("pMethod").value.trim()},"paymentsMsg")};
+$("addExpense").onclick=()=>{if(!$("eTitle").value.trim()||!$("eAmount").value)return msg("expensesMsg","Title and amount are required.");insert("expenses",{title:$("eTitle").value.trim(),category:$("eCategory").value.trim(),amount:Number($("eAmount").value)},"expensesMsg")};
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("hidden",p.id!==b.dataset.tab))});
+$("langBtn").onclick=()=>{document.documentElement.lang=document.documentElement.lang==="bn"?"en":"bn";$("loginTitle").textContent=document.documentElement.lang==="bn"?"অ্যাডমিন লগইন":"Admin Login";$("loginHint").textContent=document.documentElement.lang==="bn"?"আপনার Supabase অ্যাকাউন্টের ইমেইল ও পাসওয়ার্ড দিন।":"Enter your Supabase account email and password."};
+db.auth.getSession().then(({data})=>{if(data.session)showApp()});
 </script>
-</body>
-</html>
+</body></html>
