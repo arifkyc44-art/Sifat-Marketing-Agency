@@ -52,6 +52,19 @@ table{border-collapse:collapse;width:100%;min-width:600px}th,td{text-align:left;
 <h2>Clients / ক্লায়েন্ট</h2><div class="formgrid">
 <div><label>Name</label><input id="cName" placeholder="Client name"></div><div><label>Phone</label><input id="cPhone" placeholder="Phone"></div><div><label>Service</label><input id="cService" placeholder="Facebook Ads / Promotion"></div><div><button id="addClient">Add Client</button></div>
 </div><p id="clientsMsg" class="muted"></p><div class="tablewrap"><table><thead><tr><th>Name</th><th>Phone</th><th>Service</th><th>Created</th></tr></thead><tbody id="clientsRows"></tbody></table></div>
+<div class="card" style="margin-top:18px;background:#f8f9ff">
+<h3>Client Account Details / ক্লায়েন্টের হিসাব</h3>
+<label>Select Client / ক্লায়েন্ট নির্বাচন</label>
+<select id="ledgerClient"><option value="">Select client</option></select>
+<div class="grid" style="margin-top:12px">
+<div class="card stat"><span class="muted">Total Orders / মোট অর্ডার</span><strong id="ledgerOrders">0</strong></div>
+<div class="card stat"><span class="muted">Total Bill / মোট বিল</span><strong id="ledgerBill">৳0</strong></div>
+<div class="card stat"><span class="muted">Paid / পরিশোধ</span><strong id="ledgerPaid">৳0</strong></div>
+<div class="card stat"><span class="muted">Due / বকেয়া</span><strong id="ledgerDue">৳0</strong></div>
+</div>
+<h4>Order & Payment History / অর্ডার ও পেমেন্ট হিস্টোরি</h4>
+<div class="tablewrap"><table><thead><tr><th>Service</th><th>Bill</th><th>Paid</th><th>Due</th><th>Status</th></tr></thead><tbody id="ledgerRows"><tr><td colspan="5">Select a client to view details.</td></tr></tbody></table></div>
+</div>
 </section>
 <section id="orders" class="card panel hidden">
 <h2>Orders / অর্ডার</h2><div class="formgrid">
@@ -99,7 +112,29 @@ async function loadAll(){
   $("paymentsRows").innerHTML=payments.map(x=>`<tr><td>${esc(String(x.order_id||"").slice(0,8))}</td><td>${money(x.amount)}</td><td>${esc(x.method)}</td><td>${new Date(x.paid_at).toLocaleDateString()}</td></tr>`).join("");
   $("expensesRows").innerHTML=expenses.map(x=>`<tr><td>${esc(x.title)}</td><td>${esc(x.category)}</td><td>${money(x.amount)}</td><td>${esc(x.expense_date)}</td></tr>`).join("");
   $("oClient").innerHTML='<option value="">Select client</option>'+clients.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("");
+  $("ledgerClient").innerHTML='<option value="">Select client</option>'+clients.map(x=>`<option value="${x.id}">${esc(x.name)}${x.phone ? " — "+esc(x.phone) : ""}</option>`).join("");
+  renderClientLedger();
   $("pOrder").innerHTML='<option value="">Select order</option>'+orders.map(x=>`<option value="${x.id}">${esc(x.service)} — ${money(x.amount)}</option>`).join("");
+}
+function renderClientLedger(){
+  const clientId=$("ledgerClient").value;
+  const clientOrders=orders.filter(o=>o.client_id===clientId);
+  const orderIds=clientOrders.map(o=>o.id);
+  const clientPayments=payments.filter(p=>orderIds.includes(p.order_id));
+  const bill=clientOrders.filter(o=>o.status!=="cancelled").reduce((sum,o)=>sum+Number(o.amount||0),0);
+  const paid=clientPayments.reduce((sum,p)=>sum+Number(p.amount||0),0);
+  const due=clientOrders.filter(o=>o.status!=="cancelled").reduce((sum,o)=>sum+Math.max(0,Number(o.amount||0)-payments.filter(p=>p.order_id===o.id).reduce((a,p)=>a+Number(p.amount||0),0)),0);
+  $("ledgerOrders").textContent=clientId?clientOrders.length:"0";
+  $("ledgerBill").textContent=money(clientId?bill:0);
+  $("ledgerPaid").textContent=money(clientId?paid:0);
+  $("ledgerDue").textContent=money(clientId?due:0);
+  if(!clientId){$("ledgerRows").innerHTML='<tr><td colspan="5">Select a client to view details.</td></tr>';return}
+  $("ledgerRows").innerHTML=clientOrders.map(o=>{
+    const opaid=payments.filter(p=>p.order_id===o.id).reduce((a,p)=>a+Number(p.amount||0),0);
+    const odue=o.status==="cancelled"?0:Math.max(0,Number(o.amount||0)-opaid);
+    const history=payments.filter(p=>p.order_id===o.id).map(p=>`${money(p.amount)} (${esc(p.method||"")}, ${new Date(p.paid_at).toLocaleDateString()})`).join("<br>")||"No payment yet";
+    return `<tr><td>${esc(o.service)}<br><small class="muted">${history}</small></td><td>${money(o.amount)}</td><td>${money(opaid)}</td><td>${money(odue)}</td><td>${esc(o.status)}</td></tr>`;
+  }).join("")||'<tr><td colspan="5">No orders for this client.</td></tr>';
 }
 async function insert(table,row,msgId){msg(msgId,"Saving…");const {error}=await db.from(table).insert(row);if(error){msg(msgId,error.message);return}msg(msgId,"Saved successfully.");try{await loadAll()}catch(e){msg(msgId,e.message)}}
 $("loginBtn").onclick=async()=>{msg("loginMsg","Signing in…");const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){msg("loginMsg",error.message);return}await showApp()};
@@ -109,6 +144,7 @@ $("addClient").onclick=()=>{if(!$("cName").value.trim()||!$("cService").value.tr
 $("addOrder").onclick=()=>{if(!$("oClient").value||!$("oService").value.trim()||!$("oAmount").value)return msg("ordersMsg","সব ঘর পূরণ করুন।");insert("orders",{client_id:$("oClient").value,service:$("oService").value.trim(),amount:Number($("oAmount").value),status:$("oStatus").value},"ordersMsg")};
 $("addPayment").onclick=()=>{if(!$("pOrder").value||!$("pAmount").value)return msg("paymentsMsg","Order and amount are required.");insert("payments",{order_id:$("pOrder").value,amount:Number($("pAmount").value),method:$("pMethod").value.trim()},"paymentsMsg")};
 $("addExpense").onclick=()=>{if(!$("eTitle").value.trim()||!$("eAmount").value)return msg("expensesMsg","Title and amount are required.");insert("expenses",{title:$("eTitle").value.trim(),category:$("eCategory").value.trim(),amount:Number($("eAmount").value)},"expensesMsg")};
+$("ledgerClient").addEventListener("change",renderClientLedger);
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("hidden",p.id!==b.dataset.tab))});
 $("langBtn").onclick=()=>{document.documentElement.lang=document.documentElement.lang==="bn"?"en":"bn";$("loginTitle").textContent=document.documentElement.lang==="bn"?"অ্যাডমিন লগইন":"Admin Login";$("loginHint").textContent=document.documentElement.lang==="bn"?"আপনার Supabase অ্যাকাউন্টের ইমেইল ও পাসওয়ার্ড দিন।":"Enter your Supabase account email and password."};
 db.auth.getSession().then(({data})=>{if(data.session)showApp()});
